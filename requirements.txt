@@ -1,0 +1,8 @@
+flask==2.3.0
+flask-cors==4.0.0
+yfinance==0.2.32
+pandas==2.0.0
+numpy==1.24.0
+requests==2.31.0
+nsepython==2.3
+pandas-market-calendars==4.1.0

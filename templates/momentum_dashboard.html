@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breakout Momentum Scanner - Professional Strategy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }        <div class="header">
+            <h1>🚀 Breakout Momentum Scanner</h1>
+            <div class="subtitle">⚡ EARLY DETECTION - 1-Min Candles, 10-Min Window!</div>
+            <p>Professional Str                        <div class="detail-item">
+                            <span class="detail-label">💪 Breakout Strength</span>
+                            <span class="detail-value">${stock.breakout_strength}%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🕐 Breakout Time</span>
+                            <span class="detail-value">${stock.breakout_time}</span>
+                        </div>
+                        <div class="detail-item" style="grid-column: 1 / -1; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <div style="text-align: center; margin-bottom: 10px;">
+                                <strong style="font-size: 1.3em; color: ${stock.strength_score >= 70 ? '#28a745' : stock.strength_score >= 50 ? '#ffc107' : '#dc3545'};">
+                                    🎯 Quality Score: ${stock.strength_score}/100 ${stock.strength_score >= 70 ? '(STRONG)' : stock.strength_score >= 50 ? '(GOOD)' : '(WEAK)'}
+                                </strong>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;">
+                                <div>
+                                    <span class="detail-label">📈 Volume Surge</span>
+                                    <span class="detail-value" style="color: ${stock.volume_surge >= 200 ? '#28a745' : stock.volume_surge >= 150 ? '#ffc107' : '#666'};">${stock.volume_surge}% of avg</span>
+                                </div>
+                                <div>
+                                    <span class="detail-label">💚 Buying Pressure</span>
+                                    <span class="detail-value" style="color: ${stock.buying_pressure >= 70 ? '#28a745' : stock.buying_pressure >= 60 ? '#ffc107' : '#666'};">${stock.buying_pressure}% green</span>
+                                </div>
+                                <div>
+                                    <span class="detail-label">⚡ Volume Accel</span>
+                                    <span class="detail-value" style="color: ${stock.volume_acceleration > 50 ? '#28a745' : stock.volume_acceleration > 0 ? '#ffc107' : '#dc3545'};">${stock.volume_acceleration}%</span>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 10px; font-size: 0.9em; color: #666;">
+                                ${stock.strength_score >= 70 ? 
+                                    '✅ High-quality breakout with strong institutional support' : 
+                                    stock.strength_score >= 50 ? 
+                                    '⚠️ Decent setup - Monitor volume and price action' : 
+                                    '❌ Low conviction - High risk, consider skipping'}
+                            </div>
+                        </div>
+                        <div class="detail-item" style="grid-column: 1 / -1;">atch Breakouts Within Minutes</p>
+            
+            <div class="strategy-note">
+                <strong>📈 Early Detection Strategy (Fast Entry):</strong>
+                <ul>
+                    <li>⚡ <strong>10-minute window</strong> (not 30!) - Catch breakouts EARLY</li>
+                    <li>✅ 70% positive candles (7 out of 10) - Strict consistency</li>
+                    <li>✅ Last 3 minutes trending UP - Momentum building NOW</li>
+                    <li>✅ Breaking new highs in last 5 vs first 5 mins</li>        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: #28a745;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+        
+        .strategy-note {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            text-align: left;
+        }
+        
+        .strategy-note strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .strategy-note ul {
+            margin-left: 20px;
+            color: #555;
+        }
+        
+        .strategy-note li {
+            margin: 5px 0;
+        }
+        
+        .controls {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+        
+        .input-group input {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            min-width: 180px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .scan-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 22px;
+        }
+        
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .scan-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-box li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .info-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .results {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .stock-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .stock-symbol {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stock-change {
+            font-size: 1.3em;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: #10b981;
+            color: white;
+        }
+        
+        .stock-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .time-presets {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>� Breakout Momentum Scanner</h1>
+            <p>Professional Strategy - Strong Stocks Breaking Higher</p>
+            
+            <div class="strategy-note">
+                <strong>📈 Breakout Strategy (What Pros Trade):</strong>
+                <ul>
+                    <li>✅ Already positive stocks making NEW HIGHS (not reversals)</li>
+                    <li>✅ Breaking out with price acceleration & volume</li>
+                    <li>✅ Consistent strength (66%+ positive candles)</li>
+                    <li>✅ At/near recent highs (within 0.3%)</li>
+                    <li>✅ Second half stronger than first half (breakout pattern)</li>
+                    <li>⚠️ Exit within 30-60 minutes for best results</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <div class="input-group">
+                    <label for="scanDate">📅 Select Date</label>
+                    <input type="date" id="scanDate" value="2025-10-17">
+                </div>
+                
+                <div class="input-group">
+                    <label for="scanTime">🕐 Select Time (1-min precision)</label>
+                    <input type="time" id="scanTime" value="11:00" step="60">
+                </div>
+                
+                <button class="scan-btn" onclick="scanStocks()">
+                    🔍 Scan Stocks
+                </button>
+                
+                <button class="scan-btn" onclick="toggleLiveMode()" id="liveModeBtn" style="background: #28a745;">
+                    ⚡ Start LIVE Mode
+                </button>
+            </div>
+            
+            <div class="time-presets">
+                <button class="preset-btn" onclick="setTime('09:50')">9:50 AM</button>
+                <button class="preset-btn" onclick="setTime('10:00')">10:00 AM</button>
+                <button class="preset-btn" onclick="setTime('10:15')">10:15 AM</button>
+                <button class="preset-btn" onclick="setTime('10:30')">10:30 AM</button>
+                <button class="preset-btn" onclick="setTime('10:45')">10:45 AM</button>
+                <button class="preset-btn" onclick="setTime('11:00')">11:00 AM</button>
+                <button class="preset-btn" onclick="setTime('11:15')">11:15 AM</button>
+                <button class="preset-btn" onclick="setTime('11:30')">11:30 AM</button>
+                <button class="preset-btn" onclick="setTime('12:00')">12:00 PM</button>
+                <button class="preset-btn" onclick="setTime('13:00')">1:00 PM</button>
+                <button class="preset-btn" onclick="setTime('14:00')">2:00 PM</button>
+            </div>
+        </div>
+        
+        <div id="statsContainer" class="stats" style="display: none;">
+            <div class="stat-card">
+                <h3>Date & Time</h3>
+                <div class="value" id="statDateTime">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Stocks Found</h3>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Top Gainer</h3>
+                <div class="value" id="statTopGainer">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Change</h3>
+                <div class="value" id="statAvgChange">-</div>
+            </div>
+        </div>
+        
+        <div class="results">
+            <h2>📈 Results</h2>
+            <div id="resultsContainer">
+                <div class="no-results">
+                    👆 Select a date and time, then click "Scan Stocks" to begin
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function setTime(time) {
+            document.getElementById('scanTime').value = time;
+        }
+        
+        async function scanStocks() {
+            const date = document.getElementById('scanDate').value;
+            const time = document.getElementById('scanTime').value;
+            const resultsContainer = document.getElementById('resultsContainer');
+            const statsContainer = document.getElementById('statsContainer');
+            const scanBtn = document.querySelector('.scan-btn');
+            
+            // Validate inputs
+            if (!date || !time) {
+                alert('Please select both date and time');
+                return;
+            }
+            
+            // Show loading
+            scanBtn.disabled = true;
+            scanBtn.textContent = '⏳ Scanning...';
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Scanning stocks for ${date} at ${time}...</p>
+                    <p style="font-size: 0.9em; color: #999; margin-top: 10px;">
+                        This may take a minute...
+                    </p>
+                </div>
+            `;
+            statsContainer.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ date, time })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || 'Scan failed');
+                }
+                
+            } catch (error) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        ❌ Error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.textContent = '🔍 Scan Stocks';
+            }
+        }
+        
+        function displayResults(data) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const statsContainer = document.getElementById('statsContainer');
+            
+            if (data.results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        😕 No stocks found with positive momentum at ${data.time} on ${data.date}
+                        <br><br>
+                        Try a different time when market had more activity
+                    </div>
+                `;
+                statsContainer.style.display = 'none';
+                return;
+            }
+            
+            // Update stats
+            statsContainer.style.display = 'grid';
+            document.getElementById('statDateTime').textContent = `${data.date}\n${data.time}`;
+            document.getElementById('statTotal').textContent = data.total_stocks;
+            document.getElementById('statTopGainer').textContent = 
+                `${data.results[0].symbol}\n+${data.results[0].pct_change}%`;
+            
+            const avgChange = (data.results.reduce((sum, r) => sum + r.pct_change, 0) / data.results.length).toFixed(2);
+            document.getElementById('statAvgChange').textContent = `+${avgChange}%`;
+            
+            // Display stock cards
+            const stocksHtml = data.results.map((stock, index) => `
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <div class="stock-symbol">${index + 1}. ${stock.symbol}</div>
+                        <div class="stock-change">+${stock.pct_change}%</div>
+                    </div>
+                    <div class="stock-details">
+                        <div class="detail-item">
+                            <span class="detail-label">💰 Current Price</span>
+                            <span class="detail-value">₹${stock.price.toLocaleString()}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">📊 Open Price</span>
+                            <span class="detail-value">₹${stock.open_price.toLocaleString()}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔼 High</span>
+                            <span class="detail-value">₹${stock.high.toLocaleString()} (+${stock.high_pct}%)</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">🔽 Low</span>
+                            <span class="detail-value">₹${stock.low.toLocaleString()} (${stock.low_pct}%)</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">💪 Breakout Strength</span>
+                            <span class="detail-value">${stock.breakout_strength}%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">� Breakout Time</span>
+                            <span class="detail-value">${stock.breakout_time}</span>
+                        </div>
+                        <div class="detail-item" style="grid-column: 1 / -1;">
+                            <span class="detail-label">📈 Volume</span>
+                            <span class="detail-value">${stock.volume.toLocaleString()}</span>
+                        </div>
+                        ${stock.price_1hr ? `
+                        <div class="detail-item">
+                            <span class="detail-label">⏰ Price after 1 hour</span>
+                            <span class="detail-value" style="color: ${stock.pct_change_1hr >= 0 ? '#10b981' : '#ef4444'}">
+                                ₹${stock.price_1hr.toLocaleString()} (${stock.pct_change_1hr >= 0 ? '+' : ''}${stock.pct_change_1hr}%)
+                            </span>
+                        </div>
+                        ` : ''}
+                        ${stock.price_2hr ? `
+                        <div class="detail-item">
+                            <span class="detail-label">⏰ Price after 2 hours</span>
+                            <span class="detail-value" style="color: ${stock.pct_change_2hr >= 0 ? '#10b981' : '#ef4444'}">
+                                ₹${stock.price_2hr.toLocaleString()} (${stock.pct_change_2hr >= 0 ? '+' : ''}${stock.pct_change_2hr}%)
+                            </span>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            resultsContainer.innerHTML = `<div class="stock-grid">${stocksHtml}</div>`;
+        }
+        
+        // LIVE MODE - Auto-refresh
+        let liveMode = false;
+        let liveInterval = null;
+        let lastResults = [];
+        
+        function toggleLiveMode() {
+            const btn = document.getElementById('liveModeBtn');
+            const dateInput = document.getElementById('scanDate');
+            const timeInput = document.getElementById('scanTime');
+            
+            liveMode = !liveMode;
+            
+            if (liveMode) {
+                // Start live mode
+                btn.textContent = '⏸️ Stop LIVE Mode';
+                btn.style.background = '#dc2626';
+                dateInput.disabled = true;
+                timeInput.disabled = true;
+                
+                // Set to today and current time
+                const now = new Date();
+                dateInput.value = now.toISOString().split('T')[0];
+                timeInput.value = now.toTimeString().slice(0, 5);
+                
+                // Initial scan
+                scanStocks();
+                
+                // Auto-refresh every 5 minutes
+                liveInterval = setInterval(() => {
+                    const now = new Date();
+                    timeInput.value = now.toTimeString().slice(0, 5);
+                    scanStocks();
+                    playAlert();  // Beep on each refresh
+                }, 5 * 60 * 1000);  // 5 minutes
+                
+            } else {
+                // Stop live mode
+                btn.textContent = '⚡ Start LIVE Mode';
+                btn.style.background = '#28a745';
+                dateInput.disabled = false;
+                timeInput.disabled = false;
+                
+                if (liveInterval) {
+                    clearInterval(liveInterval);
+                    liveInterval = null;
+                }
+            }
+        }
+        
+        function playAlert() {
+            // Play beep sound
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuCy/DZiTYIHGa+7+OWTAUMUKXl8LRjGwU7k9jzwHIpBClz1+/gbkMICFKx6ObIlkYIH2S96O+GORQJTYrb69NeHwU0h9L0x3YvBSx/0fDZizkIGWK56OedUBcKRpzd8bVkHwU6jtXxwHkpBCh01+/hbkQICFCv5urVlkoII2O95fKGORQJTYnc68xgHwU0h9P0yHYuBix+zvDbijgIGGK66OWdTxYLRpvd8LZkHwU6kNbyw3YuBSp11u7ibEQJB0+16ufXmEoII2O95PKGOBUJTYrb68xgIQYziNP0yHcuBS1+z/DbizoJGGG76+WfTxgKRZrb8bVlHgU7kNbywXUrBSp11+7ha0QJCE6z6ejWl0kIImK+4/SIOBQISYjc67BiIQU0h9Tzy3ctBSx+0O7cijkJGGG86+SfThcKRZrb8rZkHgU7j9Xxw3UpBSp11+/hbUQIB0+06OjVmEsIImO84/OIOBUJSIjc67BiIAY1iNPzynYtBSx+zu3cijsJGF+76eOdThcLRpnc8rdkHwU6kNTzxHUpBSp01/DhbUUIA0+16OjUl0oIImK95POIOBQISIjd68xjIQU0iNPzy3YuBSx9zu3ciz0KGF6+6uSfTxcMRZnc8bZlHgY6kNT0xHUpBSp01+/ibkUKAk6y5ujWmUwJI2K+5fOIOBQJSYje6s1jIQU1idP0y3YvBSx9zu3ci0MHGFy+6uSfUBcMRZjb8bZlIAU7kNT0xXYrBCl01+7hb0UKAk+x5+jWmUwJI2G+5PKHOhQJSoje68xiIAU0iNPzy3YtBix9z+3dixASFl6+6eOfThcMRpjc8bdkIAU7j9TzxnYtBSl01+7hbkYKAk+x5+nXmEwII2K95fKHOhQJSofd7MxhIAU0iNTzy3YvBix+z+3djEEJFl6+6eKdThcLRprc8rdlHwU6kNT0xXUtBSl01u7hbkUKAk+x5+nWmUsJImG95fOIORUJSYfc6s1hIAU0iNPzyncuBSx9zu3djT8KFl6+6eGdTxcMRprc8bZlIAU7kNT0xXUrBSp01+7hbkYJAk+y5+jWmkwJI2G+5fKHOhUJSofc68xiIAY0h9P0yncvBix9z+3djT0JGV++6eGfThYLR5nb8rZlIAU6j9Tzx3UtBSp01+7hbUYJA0+y5ujWmkwII2G95fKIOhQJSYfc6s1iIQU0h9Pzyncvhiz+z+3dikEJGV++6eGfThYMRpnb8rZlHwU6kNTzx3UpBSp11+7ibkYJA0+y5+jWmkwII2G95fKIOhQJSYjc6s1iIQU0h9Tz');
+            audio.play().catch(e => console.log('Could not play sound'));
+        }
+    </script>
+</body>
+</html>
